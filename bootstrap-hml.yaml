@@ -9,9 +9,9 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  # O placeholder 'namespace-hml' será substituído pelo valor do CSV
+  # O placeholder 'iam-shared-services-fesc-hml' será substituído pelo valor do CSV
   # (ex: 'contosoapp-hml') pelo script 'transforma_template.sh'.
-  name: namespace-hml
+  name: iam-shared-services-fesc-hml
 
 ---
 # 2. ExternalSecret para as Credenciais da Aplicação (HML)
@@ -22,9 +22,9 @@ kind: ExternalSecret
 metadata:
   # O placeholder 'app-template-secret' será substituído pelo
   # nome curto da aplicação (ex: 'contosoapp-secret') pelo script.
-  name: app-template-secret
-  # O placeholder 'namespace-hml' será substituído pelo valor do CSV.
-  namespace: namespace-hml
+  name: keycloak-fesc-secret
+  # O placeholder 'iam-shared-services-fesc-hml' será substituído pelo valor do CSV.
+  namespace: iam-shared-services-fesc-hml
 spec:
   # Referência ao ClusterSecretStore configurado globalmente para o OCI Vault.
   # Assumimos o nome 'vault-unimedcloud' conforme nossas discussões prévias.
@@ -37,16 +37,16 @@ spec:
   target:
     # O placeholder 'app-template-secret' será substituído pelo
     # nome curto da aplicação (ex: 'contosoapp-secret') pelo script.
-    name: app-template-secret
+    name: keycloak-fesc-secret
     # 'Owner' significa que o ExternalSecret gerencia o ciclo de vida completo da Secret.
     creationPolicy: Owner
   # Define de onde o ExternalSecret deve extrair os dados no Vault.
   dataFrom:
     - extract:
-        # O placeholder '{{ONBOARD_VAULT_SECRET_KEY_HML}}' será substituído
+        # O placeholder 'keycloak-fesc-secret-hml' será substituído
         # pela chave real da Secret no OCI Vault para o ambiente de HML,
         # conforme preenchido no 'variaveis_template.csv' (ex: 'contosoapp-hml').
-        key: {{ONBOARD_VAULT_SECRET_KEY_HML}}
+        key: keycloak-fesc-secret-hml
 
 ---
 # 3. ExternalSecret para o ImagePullSecret (HML)
@@ -57,8 +57,8 @@ kind: ExternalSecret
 metadata:
   # 'regcred' é o nome padrão e fixo para ImagePullSecrets.
   name: regcred
-  # O placeholder 'namespace-hml' será substituído pelo valor do CSV.
-  namespace: namespace-hml
+  # O placeholder 'iam-shared-services-fesc-hml' será substituído pelo valor do CSV.
+  namespace: iam-shared-services-fesc-hml
 spec:
   # Referência ao ClusterSecretStore configurado globalmente para o OCI Vault.
   secretStoreRef:
@@ -76,7 +76,7 @@ spec:
   data:
     - secretKey: .dockerconfigjson
       remoteRef:
-        # O placeholder '{{ONBOARD_VAULT_REGCRED_SECRET_KEY}}' será substituído
+        # O placeholder 'oke-regcred' será substituído
         # pela chave real da Secret no OCI Vault que contém as credenciais
         # do Docker Registry (preenchida no 'variaveis_template.csv').
-        key: {{ONBOARD_VAULT_REGCRED_SECRET_KEY}}
+        key: oke-regcred

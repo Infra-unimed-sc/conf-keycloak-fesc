@@ -11,7 +11,7 @@ metadata:
   name: base-ingress
 spec:
   rules:
-    - host: {{ONBOARD_APP_DEV_FQDN}}
+    - host: iam-dev.fescsaude.com.br
       http:
         paths:
           - path: /
@@ -21,4 +21,4 @@ spec:
                 # Referencia o serviço base, que será prefixado pelo Kustomize
                 name: base-service
                 port:
-                  number: {{ONBOARD_SERVICE_EXPOSED_PORT}}
+                  number: 80

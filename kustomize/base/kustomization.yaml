@@ -11,7 +11,7 @@ kind: Kustomization
 # Recursos opcionais para a aplicação.
 # Descomente e configure conforme a necessidade de Persistent Volumes/Claims.
 resources:
-  - ../../../github_<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>/kustomize/base
+  - ../../../github_REPO-CONF-BASE/kustomize/base
 #  - pv.yaml  # Descomente para habilitar o PersistentVolume.
 #  - pvc.yaml # Descomente para habilitar o PersistentVolumeClaim.
 

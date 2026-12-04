@@ -1,6 +1,6 @@
 # kustomize/overlays/dev/patches/dev-deployment-container-port-patch.yaml
 # Este patch sobrescreve a porta que o container da aplicação escuta.
-# Ele é ativado SOMENTE se {{ONBOARD_CONTAINER_LISTEN_PORT}} for preenchido no variaveis_template.csv.
+# Ele é ativado SOMENTE se 8080 for preenchido no variaveis_template.csv.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -14,4 +14,4 @@ spec:
           - $patch: replace
           - name: http
             protocol: TCP
-            containerPort: {{ONBOARD_CONTAINER_LISTEN_PORT}}
+            containerPort: 8080

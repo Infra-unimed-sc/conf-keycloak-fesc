@@ -1,23 +1,35 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: namespace-prd
-namePrefix: app-template-
+namespace: iam-shared-services-fesc-prd
+namePrefix: keycloak-fesc-
 
 labels:
   - pairs:
-      app: app-template
+      app: keycloak-fesc
     includeSelectors: true
 
 resources:
   - ../../base
 
 components:
-  - ../../../../github_<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>/kustomize/components/roles/ro
-  - ../../../../github_<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>/kustomize/components/bindings/admins-rw
-  - ../../../../github_<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>/kustomize/components/bindings/devs-ro
+  - ../../../../github_REPO-CONF-BASE/kustomize/components/roles/ro
+  - ../../../../github_REPO-CONF-BASE/kustomize/components/bindings/admins-rw
+  - ../../../../github_REPO-CONF-BASE/kustomize/components/bindings/devs-ro
 
 patches:
+  - path: patches/prd-deployment-secret-env-patch.yaml
+    target:
+      kind: Deployment
+      name: base-deployment
+  - path: patches/prd-deployment-container-port-patch.yaml
+    target:
+      kind: Deployment
+      name: base-deployment
+  - path: patches/prd-service-port-patch.yaml
+    target:
+      kind: Service
+      name: base-service
   - path: patches/prd-ingress-patch.yaml
     target:
       kind: Ingress
