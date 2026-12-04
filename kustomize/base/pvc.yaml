@@ -16,7 +16,7 @@ metadata:
   labels:
     # Este label pode ajudar na identificação do PVC dentro
     # da sua estrutura de labels da aplicação.
-    app: app-template
+    app: keycloak-fesc
 spec:
   # ATENÇÃO: As 'accessModes' devem ser compatíveis com o tipo de PersistentVolume e sua StorageClass.
   accessModes:

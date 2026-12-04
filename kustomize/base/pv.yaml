@@ -21,7 +21,7 @@ metadata:
   # O label 'app' é apenas para organização/identificação.
   name: app-template-pv
   labels:
-    app: app-template
+    app: keycloak-fesc
 spec:
   # ATENÇÃO: As 'accessModes' devem ser compatíveis com o uso da sua aplicação.
   # - ReadWriteOnce (RWO): Um Pod pode ler/escrever.

@@ -8,4 +8,4 @@ spec:
     spec:
       containers:
       - name: base-container # Nome do container na BASE
-        image: sa-saopaulo-1.ocir.io/unimedcloud/app-template:${BuildVersion} # <--- COM O PLACEHOLDER DE TAG
+        image: sa-saopaulo-1.ocir.io/unimedcloud/keycloak-fesc:${BuildVersion} # <--- COM O PLACEHOLDER DE TAG

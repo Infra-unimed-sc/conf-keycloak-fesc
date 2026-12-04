@@ -34,9 +34,9 @@ done < <(tail -n +2 "variaveis_template.csv")
 # Guardrail 1: Validação de campos essenciais do CSV
 ESSENTIAL_VARS=(
     "app-template"
-    "namespace-dev"
-    "namespace-hml"
-    "namespace-prd"
+    "iam-shared-services-fesc-dev"
+    "iam-shared-services-fesc-hml"
+    "iam-shared-services-fesc-prd"
     "sa-saopaulo-1.ocir.io/unimedcloud/"
     "{{ONBOARD_VAULT_REGCRED_SECRET_KEY}}"
 )

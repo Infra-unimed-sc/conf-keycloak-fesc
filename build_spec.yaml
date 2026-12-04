@@ -9,10 +9,10 @@ env:
   # Estas variáveis são placeholders. O script =transforma_template.sh=
   # irá substituí-las pelos valores corretos do =variaveis_template.csv=.
   variables:
-    APP_SHORT_NAME: "app-template"
-    TENANCY_NAMESPACE: "<TENANCY-OCI>"
-    KUSTOMIZE_BASE_REPO_DIR: "<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>"
-    KUSTOMIZE_CONFIG_REPO_DIR: "<NOME_DO_KUSTOMIZE_CONFIG_REPO_DIR>"
+    APP_SHORT_NAME: "keycloak-fesc"
+    TENANCY_NAMESPACE: "unimedcloud"
+    KUSTOMIZE_BASE_REPO_DIR: "REPO-CONF-BASE"
+    KUSTOMIZE_CONFIG_REPO_DIR: "github_conf-keycloak-fesc"
     # Nomes dos recursos base que podem ser sobrescritos por yq.
     # São os nomes que virão do REPO-CONF-BASE, antes do namePrefix.
     BASE_INGRESS_NAME: "base-ingress"
@@ -178,9 +178,9 @@ steps:
       echo "----------------------------------------------------"
 
 outputArtifacts:
-  - name: app-template-image
+  - name: keycloak-fesc-image
     type: DOCKER_IMAGE
     location: ${FullImageName}
-  - name: app-template-manifest
+  - name: keycloak-fesc-manifest
     type: BINARY
     location: ${FinalManifestPath}

@@ -1,22 +1,32 @@
-# REPO-CONF-TEMPLATE: Guia de Onboarding para Novas Aplicações Kubernetes
+# github_conf-keycloak-fesc: Configurações Kubernetes da Aplicação keycloak-fesc
 
-Este repositório serve como um *template genérico e padronizado* para a criação e gerenciamento de manifestos Kubernetes
-(K8s) para novas aplicações. Utiliza o *Kustomize* para definir uma base comum de recursos (via =REPO-CONF-BASE= remoto) e
-aplica variações específicas por ambiente através de overlays e patches.
-
-**Objetivo:** Agilizar e padronizar o processo de "onboarding" de novas aplicações ao OKE, garantindo consistência,
-reuso de código e aplicação de boas práticas.
+Este repositório contém os manifestos Kustomize que definem a configuração Kubernetes para a aplicação
+**keycloak-fesc**. Ele é a fonte da verdade para a implantação, atualização e gerenciamento dos recursos da
+aplicação no ambiente OKE.
 
 ---
 
-## Estrutura do Repositório (REPO-CONF-TEMPLATE)
+## Detalhes da Aplicação (COMPLETE AQUI!)
 
-A estrutura é organizada para facilitar a criação de novos repositórios de configuração de aplicações:
+*   **Nome Completo da Aplicação:** [Ex: Sistema de Gestão de Clientes ContosoApp]
+*   **Descrição:** [Descreva brevemente a funcionalidade da aplicação.]
+*   **Time Responsável:** [Indique a equipe ou squads responsáveis.]
+*   **Tecnologias Principais:** [Ex: Spring Boot, Node.js, Go, Python]
+*   **Configuração de Portas:** Por padrão, o Service expõe a porta 8080 e o container escuta na 80. Para customizar,
+    consulte a seção "Configurações Específicas".
+*   **Caminho para logs (se relevante):** [Ex: /var/log/keycloak-fesc.log]
+
+---
+
+## Estrutura do Repositório
+
+A estrutura é organizada para gerenciar as configurações da aplicação, definindo variações por ambiente (DEV, HML, PRD)
+e integrando-se à base de configurações corporativa (=REPO-CONF-BASE=).
 
 ```
-REPO-CONF-TEMPLATE/
+github_conf-keycloak-fesc/
 ├── kustomize/                   # Contém os overlays e recursos locais da aplicação.
-│   ├── base/                    # Contém recursos locais ativados condicionalmente e aponta para a base remota.
+│   ├── base/                    # Aponta para a base remota e ativa recursos locais opcionais.
 │   │   ├── kustomization.yaml   # Gerencia recursos locais (PV/PVC) e aponta para a base remota.
 │   │   ├── patches
 │   │   │   ├── deployment-configmap-patch.yaml #Contém a lógica para variáveis 
@@ -33,103 +43,85 @@ REPO-CONF-TEMPLATE/
 ├── bootstrap-hml.yaml           # Manifesto de bootstrapping para HML.
 ├── bootstrap-prd.yaml           # Manifesto de bootstrapping para PRD.
 ├── build_spec.yaml              # Modelo do build_spec.yaml para o repositório de CÓDIGO-FONTE da APP.
-├── README.md                    # O README da sua aplicação (gerado do README-TEMPL.md).
-├── README-INSTRUCTIONS.md       # Este arquivo! Contém as instruções para usar o template.
-├── variaveis_template.csv       # Arquivo de variáveis do template para substituição automatizada.
-└── transforma_template.sh       # Script para executar a substituição das variáveis do template.
+├── README.md                    # Este arquivo.
+├── README-INSTRUCTIONS.md       # Instruções de como usar o template (o README.md original).
+├── variaveis_template.csv       # Arquivo de variáveis para configuração inicial.
+└── transforma_template.sh       # Script de transformação para configuração inicial.
 ```
 
 ---
 
-## Fluxo de Utilização: Publicando uma Nova Aplicação
+## Como Gerar e Validar os Manifestos
 
-### 1. Clonar e Inicializar o Repositório da Aplicação
-
-1.  *Clonar este repositório template:*
-    ```bash
-    git clone <URL_DESTE_REPO_TEMPLATE> CONF-APP-NOME-K8S
-    cd CONF-APP-NOME-K8S
-    ```
-2.  *Inicializar um novo histórico Git (recomendado):*
-    ```bash
-    rm -rf .git
-    git init && git add . && git commit -m "Commit inicial do template para a nova aplicação"
-    ```
-3.  *Configurar o novo repositório remoto e fazer o primeiro push.*
-
-### 2. Edição e Transformação Local dos Arquivos
-
-A maioria das personalizações será feita através do arquivo =variaveis_template.csv= e executando o script
-=transforma_template.sh= localmente.
-
-1.  *Preencher as Variáveis em =variaveis_template.csv=:*
-    *   Abra o arquivo e preencha a coluna =PARA= com os valores específicos da nova aplicação.
-    *   **Importante:** Este arquivo usa =;= (ponto e vírgula) como delimitador.
-    *   **Campos Essenciais:** Variáveis como =app-template=, =namespace-dev=, etc., são obrigatórias e o script
-        validará seu preenchimento.
-    *   **Campos Condicionais e a Regra "Tudo ou Nada":**
-        *   **Portas Customizadas:** Para usar portas customizadas, é **obrigatório** preencher *ambos* os campos
-          ={{ONBOARD_SERVICE_EXPOSED_PORT}}= e ={{ONBOARD_CONTAINER_LISTEN_PORT}}=.
-        *   **Segredos (ExternalSecret):** Para habilitar a integração com o OCI Vault, é **obrigatório** o preenchimento
-          de *todas as três variáveis* de chave do Vault: ={{ONBOARD_VAULT_SECRET_KEY_DEV}}=,
-          ={{ONBOARD_VAULT_SECRET_KEY_HML}}= e ={{ONBOARD_VAULT_SECRET_KEY_PRD}}=.
-        *   **Validação do Script:** O script =transforma_template.sh= impõe uma validação rigorosa para essas
-          condições. Se a regra "Tudo ou Nada" não for atendida, o script **abortará a execução** sem aplicar nenhuma
-          alteração, garantindo que a funcionalidade seja ativada corretamente ou não seja ativada de forma parcial.
-
-2.  *Executar o Script de Transformação =transforma_template.sh=:*
-    *   Após preencher o CSV, execute o script na raiz do repositório:
-        ```bash
-        ./transforma_template.sh
-        ```
-    *   Este script aplica as substituições com precisão e gerencia a ativação condicional de recursos e patches.
-    *   **Revise as alterações:** Sempre execute =git diff= após rodar o script para verificar se as substituições ocorreram
-        conforme o esperado.
-
-### 3. Ajustes Manuais Adicionais (Se Necessário)
-
-Após a execução do script, a maioria das configurações estará pronta. Ajustes manuais podem ser necessários para:
-
--   =kustomize/base/pv.yaml=: Se o storage foi ativado, é necessário descomentar a seção de volume correta (=csi= ou =nfs=)
-    e remover a outra. O script preenche os placeholders, mas não
-    escolhe o tipo de volume.
--  =kustomize/base/patches/deployment-mount.yaml=: Deve ser editado
-   para a ativação de pontos de montagem efêmeros e também para
-   qualquer volume persistente adicional.
--   =kustomize/base/kustomization.yaml=: Para adicionar variáveis de ambiente no =configMapGenerator=.
--   **=bootstrap-*.yaml= (Ajuste Condicional CRÍTICO):**
-    *   **AÇÃO MANUAL OBRIGATÓRIA:** Se a sua aplicação **não** for utilizar a integração com o OCI Vault (ou seja, você
-      deixou as variáveis ={{ONBOARD_VAULT_SECRET_KEY...}}= em branco no CSV), você **deve** editar manualmente cada
-      arquivo =bootstrap-{dev,hml,prd}.yaml= após a execução do script.
-    *   **O que fazer:** Em cada um desses arquivos, remova completamente o segundo documento YAML — a seção inteira que
-      define o =ExternalSecret= de nome =app-template-secret=. A falha em remover esta seção resultará em um erro de
-      deploy.
-
-### 4. Integração com Plataformas de CI/CD (OCI DevOps)
-
--   =build_spec.yaml=: Este arquivo na raiz do template é um modelo. Ele deve ser *copiado e adaptado para o repositório
-    de código-fonte* da aplicação. A lógica de overrides com =yq= garante a flexibilidade da pipeline.
+Os manifestos são gerados a partir dos overlays Kustomize (=kustomize/overlays/{dev,hml,prd}=). Para validar localmente:
+```bash
+# Gere e inspecione o manifesto de um ambiente específico.
+kubectl kustomize kustomize/overlays/dev # ou hml, prd
+```
 
 ---
 
-## Arquivos que Podem Exigir Atenção Manual
+## Configurações Específicas e Personalizações
 
--   =variaveis_template.csv=: O ponto de entrada para toda a configuração.
--   =kustomize/base/kustomization.yaml=: Para adicionar variáveis de ambiente no =configMapGenerator=.
--   =kustomize/base/pv.yaml=: Para selecionar o tipo de storage (=csi= ou =nfs=).
--   **=bootstrap-*.yaml=**: Para remover a seção de secret da aplicação, caso não seja utilizada.
+A configuração inicial é centralizada no arquivo =variaveis_template.csv=. O script =transforma_template.sh= aplica as
+configurações e gerencia a ativação de recursos e patches de forma inteligente e condicional.
 
-O script =transforma_template.sh= cuidará da ativação e configuração da maioria dos arquivos, incluindo os patches nos
-overlays, e os recursos de PV/PVC e ExternalSecret.
+*   **Valores Definidos no Onboarding (=variaveis_template.csv=):**
+    O script aplica substituições com precisão, definindo o =namePrefix=, ajustando =labels= e =seletores=, e injetando
+    valores literais (como FQDNs e portas) diretamente nos patches dos overlays.
+
+*   **Lógica Condicional Automatizada:**
+
+    *   **Rede (Service e Portas):**
+        *   **Padrão:** A aplicação usa o Service padrão do =REPO-CONF-BASE= (porta =8080=, targetPort =80=).
+        *   **Customização:** Para usar portas customizadas, é **obrigatório** o preenchimento de **ambos** os campos
+      ={{ONBOARD_SERVICE_EXPOSED_PORT}}= e ={{ONBOARD_CONTAINER_LISTEN_PORT}}= no =variaveis_template.csv=.
+        *   **Ação do Script:** Se a condição de customização for atendida, o script ativará e configurará, em cada
+      overlay, os patches =*-service-port-patch.yaml= e =*-deployment-container-port-patch.yaml=.
+
+    *   **Storage (PV/PVC):**
+        *   **Condição:** Preenchimento de qualquer uma das variáveis de storage no CSV (={{FSS_VOLUME_HANDLE_PLACEHOLDER}}=,
+          ={{NFS_PATH_PLACEHOLDER}}=, ou ={{NFS_SERVER_PLACEHOLDER}}=).
+        *   **Ação do Script:** Ativa automaticamente os recursos =pv.yaml= e =pvc.yaml= no =kustomize/base/kustomization.yaml=
+          descomentando as linhas correspondentes e preenche seus respectivos placeholders.
+
+    *   **Recursos do Container (CPU/Memória):**
+        *   **Condição:** Preenchimento de ={{ONBOARD_APP_MEMORY_REQUEST}}= ou ={{ONBOARD_APP_CPU_REQUEST}}= no CSV.
+        *   **Ação do Script:** Ativa e preenche automaticamente o patch de recursos do Deployment
+          (=...-deployment-resources-patch.yaml=) nos overlays correspondentes.
+
+    *   **Segredos (ExternalSecret):**
+        *   **Condição de Ativação (Opt-in):** Para habilitar a integração com o OCI Vault, é **obrigatório** o
+          preenchimento de **todas as três variáveis** de chave do Vault no =variaveis_template.csv=:
+          ={{ONBOARD_VAULT_SECRET_KEY_DEV}}=, ={{ONBOARD_VAULT_SECRET_KEY_HML}}= e ={{ONBOARD_VAULT_SECRET_KEY_PRD}}=.
+        *   **Ação do Script (se ativado):** Se a condição for atendida, o script ativa o patch
+          =*-deployment-secret-env-patch.yaml= em cada overlay, garantindo que o Deployment consuma a Secret criada
+          pelo ExternalSecret.
+        *   **Ação Manual Requerida (Se Desativado):** Se você optar por *não* utilizar esta funcionalidade (deixando as
+          chaves do Vault em branco), será necessário editar manualmente cada arquivo =bootstrap-{dev,hml,prd}.yaml=
+          após a execução do script e remover o segundo documento YAML (a seção que define o =ExternalSecret= de nome
+          =keycloak-fesc-secret=).
+
+*   **Variáveis de Ambiente (ConfigMap):**
+    As variáveis de ambiente da aplicação são definidas no =configMapGenerator= dentro de =kustomize/base/kustomization.yaml=.
+    O =Deployment= da aplicação é automaticamente configurado para consumir este ConfigMap.
+
+---
+
+## Integração com a Esteira CI/CD (OCI DevOps)
+
+Este repositório (=github_conf-keycloak-fesc=) é utilizado pela pipeline de CI/CD. Ele e o =REPO-CONF-BASE=
+são clonados como **diretórios irmãos** do repositório de código-fonte. A lógica de geração de manifestos está no
+=build_spec.yaml= do código-fonte, que usa =kustomize build= e =yq= para aplicar overrides da pipeline.
 
 ---
 
 ## Outras Ações e Considerações
 
-*   **Criação de Namespaces:** Devem ser criadas manualmente no cluster OKE antes do deploy inicial, ou aplicando os
-    arquivos =bootstrap-*.yaml= gerados.
-*   **Secret para ImagePull (=regcred=):** Será criado pelo ExternalSecret definido no arquivo de bootstrap.
-*   **Validação Local:** Antes de fazer o push, sempre valide a saída do Kustomize:
-    ```bash
-    kubectl kustomize kustomize/overlays/dev # ou hml, prd
-    ```
+*   **Criação de Namespaces:** Os manifestos =bootstrap-*.yaml= podem ser aplicados para criar as namespaces e os
+    ExternalSecrets necessários.
+*   **Secret para ImagePull (=regcred=):** Criado automaticamente pelo ExternalSecret definido no arquivo de bootstrap.
+*   **Dúvidas/Suporte:** Para suporte relacionado à infraestrutura Kubernetes e pipelines, contate a equipe de
+    Plataforma/Infraestrutura.
+
+Para instruções sobre como *configurar* uma nova aplicação a partir do template, consulte =README-INSTRUCTIONS.MD=.

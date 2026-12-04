@@ -9,9 +9,9 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  # O placeholder 'namespace-prd' será substituído pelo valor do CSV
+  # O placeholder 'iam-shared-services-fesc-prd' será substituído pelo valor do CSV
   # (ex: 'contosoapp-prd') pelo script 'transforma_template.sh'.
-  name: namespace-prd
+  name: iam-shared-services-fesc-prd
 
 ---
 # 2. ExternalSecret para as Credenciais da Aplicação (PRD)
@@ -22,9 +22,9 @@ kind: ExternalSecret
 metadata:
   # O placeholder 'app-template-secret' será substituído pelo
   # nome curto da aplicação (ex: 'contosoapp-secret') pelo script.
-  name: app-template-secret
-  # O placeholder 'namespace-prd' será substituído pelo valor do CSV.
-  namespace: namespace-prd
+  name: keycloak-fesc-secret
+  # O placeholder 'iam-shared-services-fesc-prd' será substituído pelo valor do CSV.
+  namespace: iam-shared-services-fesc-prd
 spec:
   # Referência ao ClusterSecretStore configurado globalmente para o OCI Vault.
   # Assumimos o nome 'vault-unimedcloud' conforme nossas discussões prévias.
@@ -37,16 +37,16 @@ spec:
   target:
     # O placeholder 'app-template-secret' será substituído pelo
     # nome curto da aplicação (ex: 'contosoapp-secret') pelo script.
-    name: app-template-secret
+    name: keycloak-fesc-secret
     # 'Owner' significa que o ExternalSecret gerencia o ciclo de vida completo da Secret.
     creationPolicy: Owner
   # Define de onde o ExternalSecret deve extrair os dados no Vault.
   dataFrom:
     - extract:
-        # O placeholder '{{ONBOARD_VAULT_SECRET_KEY_PRD}}' será substituído
+        # O placeholder 'keycloak-fesc-secret-prd' será substituído
         # pela chave real da Secret no OCI Vault para o ambiente de PRD,
         # conforme preenchido no 'variaveis_template.csv' (ex: 'contosoapp-prd').
-        key: {{ONBOARD_VAULT_SECRET_KEY_PRD}}
+        key: keycloak-fesc-secret-prd
 
 ---
 # 3. ExternalSecret para o ImagePullSecret (PRD)
@@ -57,8 +57,8 @@ kind: ExternalSecret
 metadata:
   # 'regcred' é o nome padrão e fixo para ImagePullSecrets.
   name: regcred
-  # O placeholder 'namespace-prd' será substituído pelo valor do CSV.
-  namespace: namespace-prd
+  # O placeholder 'iam-shared-services-fesc-prd' será substituído pelo valor do CSV.
+  namespace: iam-shared-services-fesc-prd
 spec:
   # Referência ao ClusterSecretStore configurado globalmente para o OCI Vault.
   secretStoreRef:
@@ -76,7 +76,7 @@ spec:
   data:
     - secretKey: .dockerconfigjson
       remoteRef:
-        # O placeholder '{{ONBOARD_VAULT_REGCRED_SECRET_KEY}}' será substituído
+        # O placeholder 'oke-regcred' será substituído
         # pela chave real da Secret no OCI Vault que contém as credenciais
         # do Docker Registry (preenchida no 'variaveis_template.csv').
-        key: {{ONBOARD_VAULT_REGCRED_SECRET_KEY}}
+        key: oke-regcred
