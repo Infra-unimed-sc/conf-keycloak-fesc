@@ -12,6 +12,12 @@ labels:
 resources:
   - ../../base
 
+configMapGenerator:
+  - name: config
+    behavior: merge
+    literals:
+    - ENVIRONMENT=DEV
+
 components:
   - ../../../../github_REPO-CONF-BASE/kustomize/components/roles/rw
   - ../../../../github_REPO-CONF-BASE/kustomize/components/bindings/admins-rw
