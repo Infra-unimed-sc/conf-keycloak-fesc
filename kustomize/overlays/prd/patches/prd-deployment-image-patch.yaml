@@ -1,0 +1,11 @@
+# Exemplo para dev-deployment-image-patch.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: base-deployment # nome herdado da base
+spec:
+  template:
+    spec:
+      containers:
+      - name: base-container # Nome do container na BASE
+        image: sa-saopaulo-1.ocir.io/unimedcloud/app-template:${BuildVersion} # <--- COM O PLACEHOLDER DE TAG

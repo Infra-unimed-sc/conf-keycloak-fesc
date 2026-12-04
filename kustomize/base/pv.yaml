@@ -1,0 +1,66 @@
+# REPO-CONF-TEMPLATE/base/pv.yaml
+#
+# Palavras a serem substituídas ao CLONAR este template para uma nova APP:
+# - app-template-pv (no metadata.name)
+# - app-template (no metadata.labels.app)
+# - 10Gi (no spec.capacity.storage, este valor é um default e deve ser ajustado à necessidade da APP)
+#
+# Escolha UMA das seções de volume (csi ou nfs) e configure conforme seu tipo de volume.
+# Remova a seção que não for utilizada.
+# - {{FSS_VOLUME_HANDLE_PLACEHOLDER}} (no spec.csi.volumeHandle para OCI FSS)
+# - {{NFS_PATH_PLACEHOLDER}} (no spec.nfs.path para NFS)
+# - {{NFS_SERVER_PLACEHOLDER}} (no spec.nfs.server para NFS)
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  # ATENÇÃO, Jeremias: Ao CLONAR este template para uma nova APP,
+  # SUBSTITUA 'app-template-pv' pelo NOME DO PersistentVolume da sua aplicação.
+  # Exemplo: name: api-canaldedenuncias-pv-arquivos
+  # NOTA: PersistentVolumes são recursos CLUSTER-SCOPED e não são vinculados a uma namespace.
+  # O label 'app' é apenas para organização/identificação.
+  name: app-template-pv
+  labels:
+    app: app-template
+spec:
+  # ATENÇÃO: As 'accessModes' devem ser compatíveis com o uso da sua aplicação.
+  # - ReadWriteOnce (RWO): Um Pod pode ler/escrever.
+  # - ReadOnlyMany (ROX): Múltiplos Pods podem ler.
+  # - ReadWriteMany (RWX): Múltiplos Pods podem ler/escrever (comum para NFS/FSS).
+  accessModes:
+    - ReadWriteMany # Exemplo comum para volumes compartilhados (NFS/FSS)
+
+  # A política de reclaim 'Retain' é segura para dados críticos.
+  # 'Delete' apagaria o PV e o volume físico junto com o PVC.
+  persistentVolumeReclaimPolicy: Retain
+  volumeMode: Filesystem # Ou 'Block' se for um volume de bloco
+
+  capacity:
+    # ATENÇÃO: O tamanho do PV é CRÍTICO e deve ser ajustado para a necessidade REAL da aplicação.
+    # 10Gi é um valor de exemplo genérico.
+    storage: 10Gi
+
+  # --- OPÇÃO 1: Para OCI File Storage Service (FSS) usando CSI Driver ---
+  # Descomente e configure esta seção se estiver usando FSS.
+  # Remova a seção 'nfs' se usar esta.
+  # csi:
+  #   driver: fss.csi.oraclecloud.com
+  #   # ATENÇÃO: SUBSTITUA '{{FSS_VOLUME_HANDLE_PLACEHOLDER}}' pelo OCID do File System
+  #   # ou pelo 'volumeHandle' completo que você usa para o FSS.
+  #   # Exemplo: ocid1.filesystem.oc1.sa_saopaulo_1.aaaaaaaaaadeflom5zhkllqojx...:/seu-mount-target-ip:/caminho-de-exportacao
+  #   volumeHandle: {{FSS_VOLUME_HANDLE_PLACEHOLDER}}
+
+  # --- OPÇÃO 2: Para NFS Genérico ---
+  # Descomente e configure esta seção se estiver usando um servidor NFS.
+  # Remova a seção 'csi' se usar esta.
+  # nfs:
+  #   # ATENÇÃO: SUBSTITUA '{{NFS_PATH_PLACEHOLDER}}' pelo caminho da exportação NFS.
+  #   # Exemplo: /utl/sgu976ho/dados/SGU20/DIR_DOCS_TEMP
+  #   path: {{NFS_PATH_PLACEHOLDER}}
+  #   # ATENÇÃO: SUBSTITUA '{{NFS_SERVER_PLACEHOLDER}}' pelo IP ou FQDN do servidor NFS.
+  #   # Exemplo: 10.36.255.172
+  #   server: {{NFS_SERVER_PLACEHOLDER}}
+  #   # Adicione opções de montagem se necessário, como no Portal Reembolsos:
+  #   # mountOptions:
+  #   #   - hard
+  #   #   - nfsvers=4.1

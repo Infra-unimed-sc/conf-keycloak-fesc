@@ -1,0 +1,186 @@
+version: 0.1
+component: build
+timeoutInSeconds: 6000
+shell: bash
+failImmediatelyOnError: true
+
+env:
+  # --- Variáveis de Configuração Central ---
+  # Estas variáveis são placeholders. O script =transforma_template.sh=
+  # irá substituí-las pelos valores corretos do =variaveis_template.csv=.
+  variables:
+    APP_SHORT_NAME: "app-template"
+    TENANCY_NAMESPACE: "<TENANCY-OCI>"
+    KUSTOMIZE_BASE_REPO_DIR: "<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>"
+    KUSTOMIZE_CONFIG_REPO_DIR: "<NOME_DO_KUSTOMIZE_CONFIG_REPO_DIR>"
+    # Nomes dos recursos base que podem ser sobrescritos por yq.
+    # São os nomes que virão do REPO-CONF-BASE, antes do namePrefix.
+    BASE_INGRESS_NAME: "base-ingress"
+    BASE_SERVICE_NAME: "base-service"
+    BASE_DEPLOYMENT_NAME: "base-deployment"
+    BASE_CONFIGMAP_NAME: "base-app-config" # Nome fixo na base do template da APP
+
+  exportedVariables:
+    - BranchName
+    - BuildVersion
+    - FullImageName
+    - KustomizeOverlayPath
+    - FinalManifestPath
+    - PREFIXED_INGRESS_NAME
+    - PREFIXED_SERVICE_NAME
+    - PREFIXED_DEPLOYMENT_NAME
+    - PREFIXED_CONFIGMAP_NAME
+
+steps:
+  - type: Command
+    name: "Etapa 0: Instalando Ferramentas Essenciais"
+    timeoutInSeconds: 120
+    command: |
+      echo "Instalando dependências (kustomize, yq) a partir do REPO-CONF-BASE..."
+      cd ../
+      # Assume que os binários estão no repo base para autossuficiência
+      cp github_${KUSTOMIZE_BASE_REPO_DIR}/kustomize.tar.gz .
+      cp github_${KUSTOMIZE_BASE_REPO_DIR}/yq_linux_amd64.tar.gz .
+      tar xzf kustomize.tar.gz
+      tar xzf yq_linux_amd64.tar.gz
+
+      mv kustomize /usr/local/bin/
+      mv yq_linux_amd64 /usr/local/bin/yq
+      chmod +x /usr/local/bin/yq
+
+      echo "Kustomize e yq instalados com sucesso!"
+      kustomize version
+      yq --version
+
+  - type: Command
+    name: "ETAPA 1: Inicialização e Orquestração de Variáveis"
+    timeoutInSeconds: 45
+    command: |
+      echo "Iniciando orquestração para a aplicação: ${APP_SHORT_NAME}"
+      BranchName=$(echo ${OCI_TRIGGER_SOURCE_BRANCH_NAME})
+      BuildVersion=$(echo ${OCI_BUILD_RUN_ID} | rev | cut -c 1-7)
+      FullImageName="sa-saopaulo-1.ocir.io/${TENANCY_NAMESPACE}/${APP_SHORT_NAME}:${BuildVersion}"
+
+      KustomizeConfigLocalPath="../github_${KUSTOMIZE_CONFIG_REPO_DIR}"
+      KustomizeOverlayPath="${KustomizeConfigLocalPath}/kustomize/overlays/${BranchName}"
+      FinalManifestPath="${OCI_PRIMARY_SOURCE_DIR}/${APP_SHORT_NAME}-manifesto-final.yaml"
+
+      # Kustomize aplica o namePrefix. Precisamos do nome prefixado para o yq.
+      PREFIXED_INGRESS_NAME="${APP_SHORT_NAME}-${BASE_INGRESS_NAME}"
+      PREFIXED_SERVICE_NAME="${APP_SHORT_NAME}-${BASE_SERVICE_NAME}"
+      PREFIXED_DEPLOYMENT_NAME="${APP_SHORT_NAME}-${BASE_DEPLOYMENT_NAME}"
+      # O ConfigMap gerado no template tem o namePrefix + nome base + hash. O yq usará regex.
+      PREFIXED_CONFIGMAP_NAME="${APP_SHORT_NAME}-${BASE_CONFIGMAP_NAME}"
+
+
+      echo "Versão do Build: ${BuildVersion}"
+      echo "Nome completo da Imagem: ${FullImageName}"
+      echo "Caminho do Overlay Kustomize: ${KustomizeOverlayPath}"
+      echo "Caminho do Manifesto Final: ${FinalManifestPath}"
+      echo "Nome do Ingress a ser sobrescrito pelo yq: ${PREFIXED_INGRESS_NAME}"
+      echo "Nome do Service a ser sobrescrito pelo yq: ${PREFIXED_SERVICE_NAME}"
+      echo "Nome do Deployment a ser sobrescrito pelo yq: ${PREFIXED_DEPLOYMENT_NAME}"
+      echo "Prefixo do ConfigMap a ser sobrescrito pelo yq: ${PREFIXED_CONFIGMAP_NAME}"
+
+
+  - type: Command
+    name: "ETAPA 2: Construção da Imagem com sua Assinatura"
+    timeoutInSeconds: 600
+    command: |
+      docker build -f Dockerfile -t ${FullImageName} .
+
+  - type: Command
+    name: "ETAPA 3: Geração do Manifesto Puro (Kustomize)"
+    timeoutInSeconds: 120
+    command: |
+      echo "Gerando manifesto a partir do overlay: ${KustomizeOverlayPath}"
+      kustomize build "${KustomizeOverlayPath}" > "${FinalManifestPath}"
+      echo "--- Manifesto gerado pelo Kustomize (antes dos overrides) ---"
+      cat "${FinalManifestPath}"
+      echo "------------------------------------------------------------"
+
+  - type: Command
+    name: "ETAPA 4: Aplicação dos Overrides Cirúrgicos (yq)"
+    timeoutInSeconds: 60
+    command: |
+      echo "Verificando e aplicando overrides da pipeline OCI..."
+
+      # A sintaxe '${VARIAVEL:-}' previne erros de 'unbound variable' no shell da OCI.
+      # FQDN do Ingress
+      if [ -n "${OVERRIDE_FQDN_INGRESS:-}" ]; then
+        echo "Aplicando override de FQDN para Ingress: ${OVERRIDE_FQDN_INGRESS}"
+        yq e 'select(.kind == "Ingress" and .metadata.name == strenv(PREFIXED_INGRESS_NAME)).spec.rules[0].host = strenv(OVERRIDE_FQDN_INGRESS)' -i "${FinalManifestPath}"
+      fi
+
+      # Porta exposta pelo Service (spec.ports.port)
+      if [ -n "${OVERRIDE_SERVICE_EXPOSED_PORT:-}" ]; then
+        echo "Aplicando override de Porta Exposta pelo Service: ${OVERRIDE_SERVICE_EXPOSED_PORT}"
+        yq e 'select(.kind == "Service" and .metadata.name == strenv(PREFIXED_SERVICE_NAME)).spec.ports.[name== "http"].port = strenv(OVERRIDE_SERVICE_EXPOSED_PORT) | select(.kind == "Ingress" and .metadata.name == strenv(PREFIXED_INGRESS_NAME)).spec.rules[0].http.paths.[0].backend.service.port.number = strenv(OVERRIDE_SERVICE_EXPOSED_PORT)' -i "${FinalManifestPath}"
+      fi
+
+      # Porta que o Container escuta (spec.ports.targetPort no Service, e containerPort no Deployment)
+      if [ -n "${OVERRIDE_CONTAINER_LISTEN_PORT:-}" ]; then
+        echo "Aplicando override de Porta do Container: ${OVERRIDE_CONTAINER_LISTEN_PORT}"
+        yq e 'select(.kind == "Service" and .metadata.name == strenv(PREFIXED_SERVICE_NAME)).spec.ports.[name== "http"].targetPort = strenv(OVERRIDE_CONTAINER_LISTEN_PORT) | select(.kind == "Deployment" and .metadata.name == strenv(PREFIXED_DEPLOYMENT_NAME)).spec.template.spec.containers.[name== "base-container"].ports.[name== "http"].containerPort = strenv(OVERRIDE_CONTAINER_LISTEN_PORT)' -i "${FinalManifestPath}"
+      fi
+
+      # --- Overrides para Recursos (CPU/Memória) ---
+      # Estes overrides inserem ou ajustam os blocos de requests.
+      # Lembre-se que o REPO-CONF-BASE não tem bloco de resources por padrão.
+      # A lógica do yq aqui é capaz de INSERIR o bloco se ele não existir, ou alterá-lo se existir.
+
+      if [ -n "${OVERRIDE_APP_MEMORY_REQUEST:-}" ] || [ -n "${OVERRIDE_APP_CPU_REQUEST:-}" ]; then
+        echo "Aplicando override de Recursos (Memória/CPU)."
+        yq_cmd="select(.kind == \"Deployment\" and .metadata.name == strenv(PREFIXED_DEPLOYMENT_NAME)).spec.template.spec.containers.[name== \"base-container\"]"
+
+        if [ -n "${OVERRIDE_APP_MEMORY_REQUEST:-}" ]; then
+          yq_cmd+="|.resources.requests.memory = strenv(OVERRIDE_APP_MEMORY_REQUEST)"
+          echo "  - Memória: ${OVERRIDE_APP_MEMORY_REQUEST}"
+        fi
+
+        if [ -n "${OVERRIDE_APP_CPU_REQUEST:-}" ]; then
+          yq_cmd+="|.resources.requests.cpu = strenv(OVERRIDE_APP_CPU_REQUEST)"
+          echo "  - CPU: ${OVERRIDE_APP_CPU_REQUEST}"
+        fi
+
+        # Executa o yq para inserir/atualizar os recursos.
+        yq e "${yq_cmd}" -i "${FinalManifestPath}"
+      fi
+
+      # --- Exemplo de Override para Variável de Ambiente AD-HOC (via ConfigMap) ---
+      # O ConfigMap da sua aplicação tem um hash dinâmico. Usamos regex para encontrar.
+      # Para usar este override, defina as variáveis na pipeline:
+      # OVERRIDE_ENV_VAR_NAME="MEU_SEGREDO"
+      # OVERRIDE_ENV_VAR_VALUE="valor-secreto-aqui"
+      #
+      # ATENÇÃO: Assegure-se de que o `configMapGenerator` no
+      # kustomize/base/kustomization.yaml do seu repo de config
+      # tenha uma entrada para esta variável, mesmo que com valor vazio ou padrão.
+      # Exemplo:
+      # configMapGenerator:
+      #   - name: base-app-config
+      #     literals:
+      #       - APP_ENV=development
+      #       - MEU_SEGREDO=
+      #
+      # Para variáveis que não são sensíveis e vêm do ConfigMap. Para Secrets, outra abordagem é necessária (Vault).
+      #
+      if [ -n "${OVERRIDE_ENV_VAR_NAME:-}" ] && [ -n "${OVERRIDE_ENV_VAR_VALUE:-}" ]; then
+        echo "Aplicando override para variável de ambiente ad-hoc: ${OVERRIDE_ENV_VAR_NAME}=${OVERRIDE_ENV_VAR_VALUE}"
+        # A regex (.metadata.name | test("^" + strenv(PREFIXED_CONFIGMAP_NAME))) encontra o ConfigMap com o prefixo
+        # e ignora o hash dinâmico que o Kustomize adiciona.
+        yq e "select(.kind == \"ConfigMap\" and (.metadata.name | test(\"^\" + strenv(PREFIXED_CONFIGMAP_NAME)))).data.[\"${OVERRIDE_ENV_VAR_NAME}\"] = strenv(OVERRIDE_ENV_VAR_VALUE)" -i "${FinalManifestPath}"
+      fi
+
+
+      echo "--- Manifesto Final após aplicação dos Overrides ---"
+      cat "${FinalManifestPath}"
+      echo "----------------------------------------------------"
+
+outputArtifacts:
+  - name: app-template-image
+    type: DOCKER_IMAGE
+    location: ${FullImageName}
+  - name: app-template-manifest
+    type: BINARY
+    location: ${FinalManifestPath}

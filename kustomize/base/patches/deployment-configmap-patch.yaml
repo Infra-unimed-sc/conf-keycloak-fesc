@@ -1,0 +1,20 @@
+# kustomize/base/patches/deployment-configmap-patch.yaml
+#
+# Este patch modifica o Deployment base para que ele consuma
+# as variáveis de ambiente do ConfigMap gerado localmente.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # O alvo é o Deployment base, antes da aplicação de qualquer prefixo.
+  name: base-deployment
+spec:
+  template:
+    spec:
+      containers:
+      - name: base-container
+        envFrom:
+        - configMapRef:
+            # Aponta para o ConfigMap com nome 'config', que será gerado
+            # pelo configMapGenerator e terá seu nome final hasheado
+            # e prefixado pelo Kustomize.
+            name: config

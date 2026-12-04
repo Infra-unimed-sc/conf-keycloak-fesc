@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: namespace-prd
+namePrefix: app-template-
+
+labels:
+  - pairs:
+      app: app-template
+    includeSelectors: true
+
+resources:
+  - ../../base
+
+components:
+  - ../../../../github_<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>/kustomize/components/roles/ro
+  - ../../../../github_<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>/kustomize/components/bindings/admins-rw
+  - ../../../../github_<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>/kustomize/components/bindings/devs-ro
+
+patches:
+  - path: patches/prd-ingress-patch.yaml
+    target:
+      kind: Ingress
+      name: base-ingress
+  - path: patches/prd-deployment-image-patch.yaml
+    target:
+      kind: Deployment
+      name: base-deployment

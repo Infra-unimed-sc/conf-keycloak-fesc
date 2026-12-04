@@ -1,0 +1,41 @@
+# REPO-CONF-TEMPLATE/base/pvc.yaml
+#
+# Palavras a serem substituídas ao CLONAR este template para uma nova APP:
+# - app-template-pvc (no metadata.name)
+# - app-template (no metadata.labels.app)
+# - 10Gi (no resources.requests.storage, este valor é um default e deve ser ajustado à necessidade da APP)
+# - app-template-pv (no volumeName, deve corresponder ao nome do PV em base/pv.yaml)
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  # ATENÇÃO, Jeremias: Ao CLONAR este template para uma nova APP,
+  # SUBSTITUA 'app-template-pvc' pelo NOME DO PVC da sua aplicação.
+  # Exemplo: name: api-canaldedenuncias-pvc-data
+  name: app-template-pvc
+  labels:
+    # Este label pode ajudar na identificação do PVC dentro
+    # da sua estrutura de labels da aplicação.
+    app: app-template
+spec:
+  # ATENÇÃO: As 'accessModes' devem ser compatíveis com o tipo de PersistentVolume e sua StorageClass.
+  accessModes:
+    - ReadWriteMany # Exemplo comum para volumes compartilhados (NFS/FSS)
+
+  # ATENÇÃO: Para PVCs que se ligam a um PV estático, 'storageClassName' deve ser "".
+  # Se você usar provisionamento dinâmico (com uma StorageClass que crie o PV automaticamente),
+  # remova o campo 'volumeName' e especifique sua StorageClass aqui (ex: storageClassName: "oci-fss").
+  storageClassName: ""
+
+  resources:
+    requests:
+      # ATENÇÃO: O tamanho do PVC é CRÍTICO e deve ser ajustado para a necessidade REAL da aplicação.
+      # 10Gi é um valor de exemplo genérico.
+      storage: 10Gi
+
+  # ATENÇÃO, Jeremias: Este campo 'volumeName' vincula este PVC ao PersistentVolume (PV)
+  # com o nome especificado. Ele deve corresponder ao 'metadata.name' do PV definido
+  # em 'base/pv.yaml' (após as substituições do template).
+  #
+  # SUBSTITUA 'app-template-pv' pelo nome real do PV da sua aplicação (ex: api-canaldedenuncias-pv-arquivos).
+  volumeName: app-template-pv

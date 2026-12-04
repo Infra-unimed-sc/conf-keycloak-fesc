@@ -1,0 +1,41 @@
+# REPO-CONF-TEMPLATE/kustomize/base/kustomization.yaml
+#
+# Este arquivo define os recursos base que são opcionais ou específicos
+# para a aplicação que CLONA este TEMPLATE.
+# Os recursos principais (Deployment, Service, Ingress, etc.) e o ConfigMap
+# 'app-config' são agora consumidos do REPO-CONF-BASE.
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Recursos opcionais para a aplicação.
+# Descomente e configure conforme a necessidade de Persistent Volumes/Claims.
+resources:
+  - ../../../github_<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>/kustomize/base
+#  - pv.yaml  # Descomente para habilitar o PersistentVolume.
+#  - pvc.yaml # Descomente para habilitar o PersistentVolumeClaim.
+
+
+patches:
+      - path: patches/deployment-configmap-patch.yaml
+        target:
+          kind: Deployment
+          name: base-deployment
+#      - path: patches/deployment-mount.yaml
+#        target:
+#          kind: Deployment
+#          name: base-deployment
+
+# Este configMapGenerator cria um ConfigMap padrão para a aplicação,
+# com valores globais/default.
+# Os overlays ou a etapa 'yq' na OCI Build Pipeline podem sobrescrever
+# esses valores específicos por ambiente ou dinamicamente.
+configMapGenerator:
+  - name: config # Nome genérico do ConfigMap da aplicação
+    literals:
+      - APP_LOG_LEVEL=INFO     # Nível de log padrão
+      - APP_ENV=development    # Ambiente de execução padrão (pode ser sobrescrito)
+      # Adicione aqui outras variáveis comuns a todas as suas aplicações
+      # que terão um valor default e que você quer que possam ser
+      # sobrescritas facilmente.
+

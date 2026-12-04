@@ -1,0 +1,82 @@
+---
+# bootstrap-hml.yaml
+# Este arquivo é gerado e preenchido pelo script 'transforma_template.sh'
+# durante o processo de onboarding. Ele contém os recursos de bootstrapping
+# para o ambiente de HML, incluindo a declaração da Namespace e a integração
+# com o OCI Vault via ExternalSecrets.
+
+# 1. Declaração da Namespace (se não existir, será criada)
+apiVersion: v1
+kind: Namespace
+metadata:
+  # O placeholder 'namespace-hml' será substituído pelo valor do CSV
+  # (ex: 'contosoapp-hml') pelo script 'transforma_template.sh'.
+  name: namespace-hml
+
+---
+# 2. ExternalSecret para as Credenciais da Aplicação (HML)
+# Este ExternalSecret criará uma Secret Kubernetes no ambiente de HML
+# com as credenciais da aplicação extraídas do OCI Vault.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  # O placeholder 'app-template-secret' será substituído pelo
+  # nome curto da aplicação (ex: 'contosoapp-secret') pelo script.
+  name: app-template-secret
+  # O placeholder 'namespace-hml' será substituído pelo valor do CSV.
+  namespace: namespace-hml
+spec:
+  # Referência ao ClusterSecretStore configurado globalmente para o OCI Vault.
+  # Assumimos o nome 'vault-unimedcloud' conforme nossas discussões prévias.
+  secretStoreRef:
+    name: eso-vault-global
+    kind: ClusterSecretStore
+  # Define o nome da Secret Kubernetes que será criada pelo ExternalSecret.
+  # O nome final será prefixado pelo Kustomize, mas a referência interna
+  # deve ser consistente.
+  target:
+    # O placeholder 'app-template-secret' será substituído pelo
+    # nome curto da aplicação (ex: 'contosoapp-secret') pelo script.
+    name: app-template-secret
+    # 'Owner' significa que o ExternalSecret gerencia o ciclo de vida completo da Secret.
+    creationPolicy: Owner
+  # Define de onde o ExternalSecret deve extrair os dados no Vault.
+  dataFrom:
+    - extract:
+        # O placeholder '{{ONBOARD_VAULT_SECRET_KEY_HML}}' será substituído
+        # pela chave real da Secret no OCI Vault para o ambiente de HML,
+        # conforme preenchido no 'variaveis_template.csv' (ex: 'contosoapp-hml').
+        key: {{ONBOARD_VAULT_SECRET_KEY_HML}}
+
+---
+# 3. ExternalSecret para o ImagePullSecret (HML)
+# Este ExternalSecret criará a Secret 'regcred' que permite ao Kubernetes
+# autenticar-se no OCIR para puxar imagens.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  # 'regcred' é o nome padrão e fixo para ImagePullSecrets.
+  name: regcred
+  # O placeholder 'namespace-hml' será substituído pelo valor do CSV.
+  namespace: namespace-hml
+spec:
+  # Referência ao ClusterSecretStore configurado globalmente para o OCI Vault.
+  secretStoreRef:
+    name: eso-vault-global
+    kind: ClusterSecretStore
+  # Define o nome da Secret Kubernetes que será criada.
+  target:
+    name: regcred
+    creationPolicy: Owner
+    # Importante: O tipo de Secret deve ser 'kubernetes.io/dockerconfigjson'
+    # para que o Kubernetes a reconheça como um ImagePullSecret.
+    template:
+      type: kubernetes.io/dockerconfigjson
+  # Extrai a credencial completa do Vault.
+  data:
+    - secretKey: .dockerconfigjson
+      remoteRef:
+        # O placeholder '{{ONBOARD_VAULT_REGCRED_SECRET_KEY}}' será substituído
+        # pela chave real da Secret no OCI Vault que contém as credenciais
+        # do Docker Registry (preenchida no 'variaveis_template.csv').
+        key: {{ONBOARD_VAULT_REGCRED_SECRET_KEY}}

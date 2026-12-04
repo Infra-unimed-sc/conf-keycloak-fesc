@@ -1,0 +1,24 @@
+# kustomize/overlays/hml/patches/hml-ingress-patch.yaml
+#
+# Este patch agora altera o host e garante que a estrutura 'http: paths'
+# da base seja preservada e o serviço 'base-service' seja referenciado.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  # O 'target' no kustomization.yaml usa este nome para encontrar
+  # o Ingress original da base antes de aplicar o prefixo.
+  # Já deve estar como 'base-ingress' pelas edições anteriores.
+  name: base-ingress
+spec:
+  rules:
+    - host: {{ONBOARD_APP_HML_FQDN}}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                # Referencia o serviço base, que será prefixado pelo Kustomize
+                name: base-service
+                port:
+                  number: {{ONBOARD_SERVICE_EXPOSED_PORT}}

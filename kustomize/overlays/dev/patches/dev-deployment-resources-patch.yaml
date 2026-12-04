@@ -1,0 +1,16 @@
+# kustomize/overlays/dev/patches/dev-deployment-resources-patch.yaml
+# Este patch define as requisições de CPU e Memória para o container.
+# Ele é ativado SOMENTE se {{ONBOARD_APP_MEMORY_REQUEST}} ou {{ONBOARD_APP_CPU_REQUEST}} for preenchido no variaveis_template.csv.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: base-deployment # nome herdado da base
+spec:
+  template:
+    spec:
+      containers:
+      - name: base-container # Nome do container na BASE
+        resources:
+          requests:
+            memory: {{ONBOARD_APP_MEMORY_REQUEST}}
+            cpu: {{ONBOARD_APP_CPU_REQUEST}}

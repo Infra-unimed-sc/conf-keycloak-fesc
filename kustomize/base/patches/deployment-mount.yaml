@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+   name: base-deployment
+spec:
+   template:
+     spec:
+       volumes:
+         # Volume para armazenamento em memória EFEMERO
+         # - emptyDir:
+         #     medium: Memory
+         #     sizeLimit: 500Mi
+         #   name: tmpfs-storage-temp
+         - name: arquivos
+           persistentVolumeClaim:
+             claimName: app-template-pvc
+       containers:
+         - name: base-container
+           volumeMounts:
+           # Ponto de montagem para o volume EFEMERO
+           # - mountPath: /ponto/de/montagem/arquivos/temporarios
+           #   name: tmpfs-storage-temp
+           - mountPath: {{MOUNT_PATH}}
+             name: arquivos

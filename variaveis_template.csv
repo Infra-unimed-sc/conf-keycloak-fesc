@@ -1,0 +1,26 @@
+DE;PARA;DESCRICAO
+app-template;;Nome curto e padronizado da aplicação (ex: 'contosoapp'). Usado no namePrefix e nome da imagem.
+namespace-dev;;Nome da Namespace em ambiente de DEV.
+namespace-hml;;Nome da Namespace em ambiente de HML.
+namespace-prd;;Nome da Namespace em ambiente de PRD.
+sa-saopaulo-1.ocir.io/unimedcloud/;;URL base do OCIR com o Namespace da Tenancy.
+10Gi;;Tamanho default de storage para PV/PVC (OPCIONAL).
+{{ONBOARD_APP_DEV_FQDN}};;FQDN real para Ingress em DEV.
+{{ONBOARD_APP_HML_FQDN}};;FQDN real para Ingress em HML.
+{{ONBOARD_APP_PRD_FQDN}};;FQDN real para Ingress em PRD.
+{{ONBOARD_VAULT_REGCRED_SECRET_KEY}};;Nome da Secret no OCI Vault para o ImagePullSecret (ex: 'regcred-key').
+{{ONBOARD_VAULT_SECRET_KEY_DEV}};;Nome da Secret no OCI Vault para DEV (ex: 'contosoapp-dev').
+{{ONBOARD_VAULT_SECRET_KEY_HML}};;Nome da Secret no OCI Vault para HML (ex: 'contosoapp-hml').
+{{ONBOARD_VAULT_SECRET_KEY_PRD}};;Nome da Secret no OCI Vault para PRD (ex: 'contosoapp-prd').
+{{ONBOARD_SERVICE_EXPOSED_PORT}};;Porta que o Service K8s expõe (ex: 8080).
+{{ONBOARD_CONTAINER_LISTEN_PORT}};;Porta que o container da aplicação realmente escuta (ex: 80).
+{{ONBOARD_APP_MEMORY_REQUEST}};;Memória requerida para o Pod (ex: 256Mi). OPCAONAL - se vazio, K8s usa default.
+{{ONBOARD_APP_CPU_REQUEST}};;CPU requerida para o Pod (ex: 100m). OPCIONAL - se vazio, K8s usa default.
+{{FSS_VOLUME_HANDLE_PLACEHOLDER}};;VolumeHandle OCID completo para FSS (OPCIONAL).
+{{NFS_PATH_PLACEHOLDER}};;Caminho de exportação para volume NFS (OPCIONAL).
+{{NFS_SERVER_PLACEHOLDER}};;IP ou FQDN do servidor NFS (OPCIONAL).
+{{MOUNT_PATH}};;Ponto de montagem para o volume persistente
+<TENANCY-OCI>;;Nome do Namespace da Tenancy OCI.
+<OCI_KUSTOMIZE_CONFIG_REPO_URL>;;URL do repositório de configuração Kustomize.
+<NOME_DO_KUSTOMIZE_CONFIG_REPO_DIR>;;Nome do diretório para clonar o repo de config Kustomize.
+<NOME_DO_KUSTOMIZE_BASE_REPO_DIR>;;Nome ORIGINAL do diretório do repo base.

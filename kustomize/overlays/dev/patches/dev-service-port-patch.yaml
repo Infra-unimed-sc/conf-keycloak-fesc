@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: base-service
+spec:
+  ports:
+  - $patch: replace
+  - name: http
+    port: {{ONBOARD_SERVICE_EXPOSED_PORT}}
+    targetPort: {{ONBOARD_CONTAINER_LISTEN_PORT}}
