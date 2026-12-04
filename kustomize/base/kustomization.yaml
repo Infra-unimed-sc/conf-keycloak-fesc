@@ -34,7 +34,10 @@ configMapGenerator:
   - name: config # Nome genérico do ConfigMap da aplicação
     literals:
       - APP_LOG_LEVEL=INFO     # Nível de log padrão
-      - APP_ENV=development    # Ambiente de execução padrão (pode ser sobrescrito)
+      - REALM_NAME=fesc
+      - REALM_DISPLAY_NAME="FESC Produtos em Saúde"
+      - IAM_DASHBOARD_URL="http://localhost:3000"
+
       # Adicione aqui outras variáveis comuns a todas as suas aplicações
       # que terão um valor default e que você quer que possam ser
       # sobrescritas facilmente.
