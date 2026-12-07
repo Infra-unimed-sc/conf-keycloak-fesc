@@ -37,6 +37,10 @@ configMapGenerator:
       - REALM_NAME=fesc
       - REALM_DISPLAY_NAME="FESC Produtos em Saúde"
       - IAM_DASHBOARD_URL="http://localhost:3000"
+      - KC_HOSTNAME_STRICT=false
+      - KC_HTTP_ENABLED=true
+      - KC_PROXY_HEADER=xforwarded
+      
 
       # Adicione aqui outras variáveis comuns a todas as suas aplicações
       # que terão um valor default e que você quer que possam ser
