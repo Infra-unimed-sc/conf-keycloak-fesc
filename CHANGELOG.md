@@ -1,3 +1,12 @@
+## [0.2.1](https://github.com/Infra-unimed-sc/conf-keycloak-fesc/compare/v0.2.0...v0.2.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **k8s:** comenta recursos de namespace e adiciona variáveis ao base ([503eb29](https://github.com/Infra-unimed-sc/conf-keycloak-fesc/commit/503eb29703536ea3397bfcb7841802f81809b3b5))
+
+
+
 # [0.2.0](https://github.com/Infra-unimed-sc/conf-keycloak-fesc/compare/v0.1.0...v0.2.0) (2026-12-04)
 
 
