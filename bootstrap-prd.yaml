@@ -6,14 +6,14 @@
 # com o OCI Vault via ExternalSecrets.
 
 # 1. Declaração da Namespace (se não existir, será criada)
-apiVersion: v1
-kind: Namespace
-metadata:
-  # O placeholder 'iam-shared-services-fesc-prd' será substituído pelo valor do CSV
-  # (ex: 'contosoapp-prd') pelo script 'transforma_template.sh'.
-  name: iam-shared-services-fesc-prd
+# apiVersion: v1
+# kind: Namespace
+# metadata:
+#   # O placeholder 'iam-shared-services-fesc-prd' será substituído pelo valor do CSV
+#   # (ex: 'contosoapp-prd') pelo script 'transforma_template.sh'.
+#   name: iam-shared-services-fesc-prd
 
----
+# ---
 # 2. ExternalSecret para as Credenciais da Aplicação (PRD)
 # Este ExternalSecret criará uma Secret Kubernetes no ambiente de PRD
 # com as credenciais da aplicação extraídas do OCI Vault.

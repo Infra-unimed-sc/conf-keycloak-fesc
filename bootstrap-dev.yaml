@@ -1,19 +1,19 @@
----
-# bootstrap-dev.yaml
-# Este arquivo é gerado e preenchido pelo script 'transforma_template.sh'
-# durante o processo de onboarding. Ele contém os recursos de bootstrapping
-# para o ambiente de DEV, incluindo a declaração da Namespace e a integração
-# com o OCI Vault via ExternalSecrets.
+# ---
+# # bootstrap-dev.yaml
+# # Este arquivo é gerado e preenchido pelo script 'transforma_template.sh'
+# # durante o processo de onboarding. Ele contém os recursos de bootstrapping
+# # para o ambiente de DEV, incluindo a declaração da Namespace e a integração
+# # com o OCI Vault via ExternalSecrets.
 
-# 1. Declaração da Namespace (se não existir, será criada)
-apiVersion: v1
-kind: Namespace
-metadata:
-  # O placeholder 'iam-shared-services-fesc-dev' será substituído pelo valor do CSV
-  # (ex: 'contosoapp-dev') pelo script 'transforma_template.sh'.
-  name: iam-shared-services-fesc-dev
+# # 1. Declaração da Namespace (se não existir, será criada)
+# apiVersion: v1
+# kind: Namespace
+# metadata:
+#   # O placeholder 'iam-shared-services-fesc-dev' será substituído pelo valor do CSV
+#   # (ex: 'contosoapp-dev') pelo script 'transforma_template.sh'.
+#   name: iam-shared-services-fesc-dev
 
----
+# ---
 # 2. ExternalSecret para as Credenciais da Aplicação (DEV)
 # Este ExternalSecret criará uma Secret Kubernetes no ambiente de DEV
 # com as credenciais da aplicação extraídas do OCI Vault.
